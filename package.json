@@ -1,0 +1,12 @@
+{
+  "name": "ai-wrapped-2026",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Spotify Wrapped para tus cuentas de IA (ChatGPT, Claude, Muse, Gemini)",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "node scripts/verify.mjs",
+    "build": "node scripts/build-vercel.mjs"
+  }
+}

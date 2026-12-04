@@ -1,0 +1,49 @@
+[
+  {
+    "title": "Croquetómetro de madrugada",
+    "conversation_id": "46168b43-f7bf-47fd-ba5a-e5288a1e586b",
+    "create_time": 1776395520,
+    "update_time": 1776395553,
+    "default_model_slug": "o3-pro",
+    "current_node": "respuesta-final",
+    "mapping": {
+      "raiz": {"id": "raiz", "message": null, "parent": null, "children": ["pregunta"]},
+      "pregunta": {
+        "id": "pregunta",
+        "parent": "raiz",
+        "children": ["respuesta-descartada", "respuesta-final"],
+        "message": {
+          "id": "pregunta",
+          "author": {"role": "user", "name": null, "metadata": {}},
+          "create_time": 1776395520,
+          "content": {"content_type": "text", "parts": ["Por favor, haz un ranking de croquetas y dime si mi gato puede presidir el jurado."]},
+          "metadata": {"model_slug": "o3-pro"}
+        }
+      },
+      "respuesta-descartada": {
+        "id": "respuesta-descartada",
+        "parent": "pregunta",
+        "children": [],
+        "message": {
+          "id": "respuesta-descartada",
+          "author": {"role": "assistant"},
+          "create_time": 1776395529,
+          "content": {"content_type": "text", "parts": ["Para preparar el ranking, dime qué variedades tienes."]},
+          "metadata": {"model_slug": "o3-pro"}
+        }
+      },
+      "respuesta-final": {
+        "id": "respuesta-final",
+        "parent": "pregunta",
+        "children": [],
+        "message": {
+          "id": "respuesta-final",
+          "author": {"role": "assistant", "name": null, "metadata": {}},
+          "create_time": 1776395553,
+          "content": {"content_type": "text", "parts": ["Primero, jamón. Segundo, boletus. Tercero, pollo asado. Tu gato puede presidir el jurado desde el sofá, sin probar las croquetas."]},
+          "metadata": {"model_slug": "o3-pro", "finish_details": {"type": "stop"}}
+        }
+      }
+    }
+  }
+]

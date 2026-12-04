@@ -1,0 +1,28 @@
+[
+  {
+    "uuid": "b6a872ec-67f0-47e1-a6be-16fe6bbfe7ec",
+    "name": "Turnos para el huerto comunitario",
+    "created_at": "2026-06-11T16:34:10.000Z",
+    "updated_at": "2026-06-11T16:34:14.000Z",
+    "model": "claude-sonnet-5-5",
+    "chat_messages": [
+      {
+        "uuid": "001ec533-400d-4c54-aa64-246518c93d1a",
+        "sender": "human",
+        "created_at": "2026-06-11T16:34:10.000Z",
+        "text": "¿Me ayudas, por favor, a repartir los turnos de riego? Los domingos solo pueden ir Alba y Nuria, y nadie debería repetir dos semanas seguidas.",
+        "attachments": [],
+        "files": []
+      },
+      {
+        "uuid": "3947308b-f120-4840-9e20-73f986cacee3",
+        "sender": "assistant",
+        "created_at": "2026-06-11T16:34:14.000Z",
+        "content": [
+          {"type": "text", "text": "Alterna a Alba y Nuria los domingos y reserva el sábado para el resto del equipo."},
+          {"type": "text", "text": "Apunta también quién puede cubrir cada turno si hay una baja."}
+        ]
+      }
+    ]
+  }
+]

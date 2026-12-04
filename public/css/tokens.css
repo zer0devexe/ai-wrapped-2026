@@ -1,0 +1,139 @@
+/* ==========================================================================
+   AI WRAPPED 2026 — Design Tokens (Spotify Wrapped meets Cyber-Editorial)
+   ========================================================================== */
+
+:root {
+  /* Core Obsidian Canvas & Surfaces */
+  --color-obsidian: #06070c;
+  --color-obsidian-soft: #0c0e18;
+  --color-obsidian-elevated: #121524;
+  --color-obsidian-card: rgba(16, 19, 32, 0.78);
+  --color-obsidian-glass: rgba(9, 11, 20, 0.72);
+
+  /* Editorial & Neon Accents */
+  --color-acid: #c8ff00;
+  --color-magenta: #ff2e93;
+  --color-cobalt: #3b5bff;
+  --color-tangerine: #ff6b1a;
+  --color-cyan: #00f0ff;
+  --color-gold: #ffd166;
+  --color-white: #f8f9fc;
+
+  /* Provider Brand Palette */
+  --provider-chatgpt: #9ca3af;
+  --provider-claude: #d97757;
+  --provider-muse: #0066ff;
+  --provider-gemini: #4992ea;
+  --provider-local: #22c55e;
+
+  /* Text Hierarchy */
+  --text-primary: #f8f9fc;
+  --text-secondary: rgba(240, 243, 255, 0.76);
+  --text-muted: rgba(218, 224, 248, 0.52);
+  --text-ink: #06070c;
+
+  /* Borders & Interactive Surfaces */
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-medium: rgba(255, 255, 255, 0.17);
+  --border-strong: rgba(255, 255, 255, 0.32);
+  --surface-hover: rgba(255, 255, 255, 0.06);
+  --surface-active: rgba(255, 255, 255, 0.12);
+
+  /* Neo-Grotesk Typography */
+  --font-display: 'SF Pro Display', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+  --tracking-tightest: -0.045em;
+  --tracking-tight: -0.04em;
+  --tracking-normal: -0.01em;
+  --tracking-wide: 0.08em;
+  --tracking-widest: 0.18em;
+
+  /* Fluid Type Scale */
+  --text-hero: clamp(2.9rem, 6.2vw, 5.4rem);
+  --text-display: clamp(2.2rem, 5vw, 4.2rem);
+  --text-h1: clamp(1.8rem, 3.2vw, 2.85rem);
+  --text-h2: clamp(1.35rem, 2.2vw, 1.9rem);
+  --text-h3: clamp(1.05rem, 1.4vw, 1.25rem);
+  --text-body: 0.98rem;
+  --text-sm: 0.86rem;
+  --text-xs: 0.74rem;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 9999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Shadows & Atmospheric Glows */
+  --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 16px 44px rgba(0, 0, 0, 0.56);
+  --shadow-lg: 0 28px 84px rgba(0, 0, 0, 0.72);
+  --glow-acid: 0 0 36px rgba(200, 255, 0, 0.36);
+  --glow-magenta: 0 0 40px rgba(255, 46, 147, 0.42);
+  --glow-cobalt: 0 0 40px rgba(0, 102, 255, 0.42);
+  --glow-cyan: 0 0 36px rgba(0, 240, 255, 0.34);
+  --glow-tangerine: 0 0 36px rgba(217, 119, 87, 0.42);
+
+  /* Motion */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 160ms;
+  --dur-base: 280ms;
+  --dur-slow: 520ms;
+
+  /* Z-index Layers */
+  --z-ambient: 0;
+  --z-base: 10;
+  --z-nav: 100;
+  --z-modal: 300;
+  --z-story: 500;
+  --z-toast: 900;
+
+  /* Slide Color Worlds (Bold Spotify-Wrapped Graphic Backdrops) */
+  --slide-0-bg: radial-gradient(circle at 14% 18%, rgba(200, 255, 0, 0.34), transparent 44%),
+                radial-gradient(circle at 86% 80%, rgba(255, 46, 147, 0.36), transparent 48%),
+                linear-gradient(135deg, #070812 0%, #12091b 100%);
+  --slide-1-bg: radial-gradient(circle at 82% 16%, rgba(200, 255, 0, 0.32), transparent 46%),
+                radial-gradient(circle at 14% 84%, rgba(0, 240, 255, 0.28), transparent 48%),
+                linear-gradient(145deg, #06110d 0%, #091815 100%);
+  --slide-2-bg: radial-gradient(circle at 18% 22%, rgba(0, 102, 255, 0.42), transparent 48%),
+                radial-gradient(circle at 86% 78%, rgba(217, 119, 87, 0.34), transparent 46%),
+                linear-gradient(135deg, #070b1e 0%, #140d1a 100%);
+  --slide-3-bg: radial-gradient(circle at 50% 14%, rgba(255, 107, 26, 0.44), transparent 50%),
+                radial-gradient(circle at 86% 84%, rgba(255, 46, 147, 0.34), transparent 46%),
+                linear-gradient(145deg, #16090c 0%, #0d0710 100%);
+  --slide-4-bg: radial-gradient(circle at 52% 22%, rgba(255, 46, 147, 0.46), transparent 50%),
+                radial-gradient(circle at 16% 82%, rgba(255, 209, 102, 0.26), transparent 45%),
+                linear-gradient(135deg, #170715 0%, #0b0714 100%);
+  --slide-5-bg: radial-gradient(circle at 76% 18%, rgba(0, 102, 255, 0.44), transparent 48%),
+                radial-gradient(circle at 18% 82%, rgba(0, 240, 255, 0.3), transparent 48%),
+                linear-gradient(145deg, #050a1c 0%, #091126 100%);
+  --slide-6-bg: radial-gradient(circle at 18% 20%, rgba(0, 240, 255, 0.34), transparent 46%),
+                radial-gradient(circle at 84% 80%, rgba(255, 46, 147, 0.36), transparent 48%),
+                linear-gradient(135deg, #080b18 0%, #140917 100%);
+  --slide-7-bg: radial-gradient(circle at 14% 82%, rgba(200, 255, 0, 0.32), transparent 48%),
+                radial-gradient(circle at 86% 18%, rgba(73, 146, 234, 0.38), transparent 46%),
+                linear-gradient(145deg, #070e12 0%, #0a1020 100%);
+  --slide-8-bg: radial-gradient(circle at 50% 28%, rgba(255, 46, 147, 0.38), transparent 50%),
+                radial-gradient(circle at 18% 82%, rgba(0, 102, 255, 0.38), transparent 48%),
+                linear-gradient(135deg, #0d081a 0%, #070b1a 100%);
+  --slide-9-bg: radial-gradient(circle at 18% 20%, rgba(200, 255, 0, 0.28), transparent 46%),
+                radial-gradient(circle at 84% 78%, rgba(0, 240, 255, 0.3), transparent 48%),
+                linear-gradient(145deg, #06070c 0%, #0c101d 100%);
+}

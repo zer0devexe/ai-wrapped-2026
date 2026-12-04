@@ -1,0 +1,28 @@
+{
+  "provider": "muse",
+  "exportedAt": "2026-10-12T10:00:00.000Z",
+  "sessions": [
+    {
+      "id": "muse-session-47821",
+      "title": "Informe de tiempos de compilación",
+      "createdAt": "2026-10-11T09:18:00.000Z",
+      "model": "muse-code",
+      "messages": [
+        {
+          "id": "muse-msg-1",
+          "role": "user",
+          "timestamp": "2026-10-11T09:18:00.000Z",
+          "content": "El informe de compilación suma dos veces las tareas que se reintentan. ¿Cómo las agrupo por identificador antes de calcular la mediana?",
+          "usage": {"input_tokens": 43, "total_tokens": 43}
+        },
+        {
+          "id": "muse-msg-2",
+          "role": "assistant",
+          "timestamp": "2026-10-11T09:18:07.000Z",
+          "content": "Agrupa los intentos por identificador de tarea. Si buscas el tiempo total de trabajo, suma los intentos de cada tarea y calcula la mediana de esos totales. Si buscas el tiempo de una compilación exitosa, usa solo el último intento exitoso de cada identificador.",
+          "usage": {"output_tokens": 74, "reasoning_tokens": 159, "total_tokens": 233}
+        }
+      ]
+    }
+  ]
+}

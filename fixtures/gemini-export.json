@@ -1,0 +1,26 @@
+{
+  "conversations": [
+    {
+      "id": "aistudio-2026-08-03-mercado",
+      "title": "Ruta en bici al mercado",
+      "createdAt": "2026-08-03T08:30:00.000Z",
+      "model": "gemini-2.5-pro",
+      "runSettings": {"model": "models/gemini-2.5-pro", "temperature": 0.7},
+      "chunkedPrompt": {
+        "chunks": [
+          {
+            "role": "user",
+            "text": "Prepara una lista de cosas para llevar en la bici al mercado. Voy a comprar melocotones y huevos, y seguramente llueva.",
+            "timestamp": "2026-08-03T08:30:00.000Z"
+          },
+          {
+            "role": "model",
+            "text": "Lleva una alforja impermeable, una bolsa de tela para los melocotones y una huevera rígida. Coloca la fruta encima de las compras pesadas y sujeta la huevera para que no rebote.",
+            "timestamp": "2026-08-03T08:30:05.000Z",
+            "usageMetadata": {"candidatesTokenCount": 55, "thoughtsTokenCount": 42, "totalTokenCount": 97}
+          }
+        ]
+      }
+    }
+  ]
+}

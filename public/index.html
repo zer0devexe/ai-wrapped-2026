@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Wrapped 2026 — Tus tokens, modelos y burradas del año</title>
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/slides.css" />
+</head>
+<body>
+  <canvas id="ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Sticky Top Navbar -->
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href="#hub" class="brand" id="brand-home-link">
+          <span class="brand-mark" aria-hidden="true" style="background: transparent; padding: 0; box-shadow: none;">
+            <svg class="brand-icon brand-icon-wrapped" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+              <defs>
+                <linearGradient id="nav-wrapped-bg" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="30" y2="30">
+                  <stop offset="0%" stop-color="#171B2A"/>
+                  <stop offset="100%" stop-color="#0B0E17"/>
+                </linearGradient>
+                <linearGradient id="nav-wrapped-ribbon" gradientUnits="userSpaceOnUse" x1="6" y1="10" x2="26" y2="23">
+                  <stop offset="0%" stop-color="#C8FF00"/>
+                  <stop offset="52%" stop-color="#00F0FF"/>
+                  <stop offset="100%" stop-color="#8E75FF"/>
+                </linearGradient>
+              </defs>
+              <rect x="1" y="1" width="30" height="30" rx="8" fill="url(#nav-wrapped-bg)" stroke="#C8FF00" stroke-width="1.4"/>
+              <path d="M6.4 10.2 L10.2 22.4 L16 13.8 L21.8 22.4 L25.6 10.2" fill="none" stroke="url(#nav-wrapped-ribbon)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 4.2 C16.3 6.6 17.4 7.7 19.8 8 C17.4 8.3 16.3 9.4 16 11.8 C15.7 9.4 14.6 8.3 12.2 8 C14.6 7.7 15.7 6.6 16 4.2 Z" fill="#C8FF00"/>
+            </svg>
+          </span>
+          <span>AI WRAPPED</span>
+          <span class="brand-year">2026</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Navegación principal">
+          <button type="button" class="nav-tab is-active" data-view="hub">Conectar Cuentas</button>
+          <button type="button" class="nav-tab" data-view="story">Modo Story</button>
+          <button type="button" class="nav-tab" data-view="explorer">Explorador &amp; Burradas</button>
+        </nav>
+
+        <div class="nav-actions">
+          <span id="server-status-badge" class="status-badge" title="Estado de conexión">
+            <span class="status-dot"></span>
+            <span id="server-status-text">Conectando...</span>
+          </span>
+          <button type="button" id="btn-reset-all" class="btn btn-ghost btn-sm" title="Borrar todas las cuentas e historial">
+            ↺ Reiniciar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="container" style="flex: 1; padding-bottom: var(--space-16);">
+      <!-- VIEW 1: ACCOUNT HUB -->
+      <section id="view-hub" data-view-panel="hub">
+        <div class="hero">
+          <div class="hero-bento">
+            <div class="hero-copy">
+              <div class="hero-badge">✦ EDICIÓN OFICIAL 2026 · MULTI-PROVEEDOR</div>
+              <h1 class="hero-title">Tu año en IA, sin filtros.</h1>
+              <p class="hero-subtitle">
+                Conecta ChatGPT, Claude, Muse, Gemini o tus logs CLI. Descubre cuántos millones de tokens quemaste,
+                tu ROI real frente a la API y el <strong>Hall of Shame</strong> con tus mayores burradas de las 3 AM.
+              </p>
+
+              <div class="hero-ctas">
+                <button type="button" id="btn-load-full-demo" class="btn btn-primary btn-lg">
+                  ⚡ Probar Demo Completa (GPT + Claude + Muse + Gemini)
+                </button>
+                <button type="button" id="btn-launch-wrapped" class="btn btn-magenta btn-lg">
+                  ▶ Lanzar mi AI Wrapped
+                </button>
+              </div>
+
+              <div class="hero-stats" aria-label="Resumen en vivo">
+                <div class="stat-pill">
+                  <span>Cuentas</span>
+                  <strong id="hub-stat-accounts">0</strong>
+                </div>
+                <div class="stat-pill">
+                  <span>Conversaciones</span>
+                  <strong id="hub-stat-conversations">0</strong>
+                </div>
+                <div class="stat-pill">
+                  <span>Tokens</span>
+                  <strong id="hub-stat-tokens">0</strong>
+                </div>
+                <div class="stat-pill">
+                  <span>ROI API</span>
+                  <strong id="hub-stat-roi">0.0x</strong>
+                </div>
+              </div>
+            </div>
+
+            <aside class="hero-preview-deck" aria-label="Vista previa del Story Deck 2026">
+              <div class="hero-preview-card">
+                <div class="hero-preview-top">
+                  <span class="hero-preview-tag">STORY DECK · 10 SLIDES</span>
+                  <span class="hero-preview-live">● LOCAL-FIRST</span>
+                </div>
+                <h2 class="hero-preview-headline">Tus modelos, tus picos de las 3 AM y tu póster 2026.</h2>
+                <div class="hero-brand-strip">
+                  <span class="hero-brand-pill"><span class="hero-brand-dot" style="background:#D97757;"></span>Claude</span>
+                  <span class="hero-brand-pill"><span class="hero-brand-dot" style="background:#0066FF;"></span>Muse</span>
+                  <span class="hero-brand-pill"><span class="hero-brand-dot" style="background:#9CA3AF;"></span>ChatGPT</span>
+                  <span class="hero-brand-pill"><span class="hero-brand-dot" style="background:#4992EA;"></span>Gemini</span>
+                  <span class="hero-brand-pill"><span class="hero-brand-dot" style="background:#22C55E;"></span>CLI</span>
+                </div>
+                <div class="hero-mini-grid">
+                  <div class="hero-mini-tile">
+                    <div class="hero-mini-label">Formato</div>
+                    <div class="hero-mini-value is-acid">9:16 &amp; 16:9</div>
+                  </div>
+                  <div class="hero-mini-tile">
+                    <div class="hero-mini-label">Hall of Shame</div>
+                    <div class="hero-mini-value is-magenta">Roast 2026</div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Account Connection Hub Grid -->
+        <section class="section" aria-labelledby="hub-accounts-heading">
+          <div class="section-header">
+            <div>
+              <div class="eyebrow">01 · HUB DE CUENTAS</div>
+              <h2 id="hub-accounts-heading" class="section-title">Conecta tus modelos</h2>
+              <p class="section-desc">
+                Importa tus archivos oficiales JSON/JSONL, vincula una API Key o carga un perfil de demostración por proveedor.
+              </p>
+            </div>
+          </div>
+
+          <div id="accounts-grid" class="accounts-grid" aria-live="polite"></div>
+        </section>
+
+        <!-- Drag & Drop Zone -->
+        <section class="section" aria-labelledby="hub-dropzone-heading">
+          <div class="section-header">
+            <div>
+              <div class="eyebrow">02 · IMPORTACIÓN RÁPIDA</div>
+              <h2 id="hub-dropzone-heading" class="section-title">Sube tus exportaciones</h2>
+            </div>
+          </div>
+
+          <div id="import-dropzone" class="dropzone" role="button" tabindex="0" aria-label="Zona de carga para archivos JSON o JSONL">
+            <input
+              type="file"
+              id="dropzone-file-input"
+              accept=".json,.jsonl,application/json,text/plain"
+              multiple
+              hidden
+            />
+            <div class="dropzone-icon">📂</div>
+            <h3 class="dropzone-title">Arrastra tu JSON o JSONL aquí</h3>
+            <p class="dropzone-hint">
+              Detectamos automáticamente el formato de ChatGPT, Claude, Muse, Gemini Takeout o logs CLI locales.
+              Todo se analiza en tu máquina.
+            </p>
+            <div class="dropzone-chips">
+              <span class="chip">conversations.json</span>
+              <span class="chip">Claude Export</span>
+              <span class="chip">Muse JSONL</span>
+              <span class="chip">Google Takeout</span>
+              <span class="chip">Codex / CLI .jsonl</span>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- VIEW 2: EXPLORER & BURRADAS -->
+      <section id="view-explorer" data-view-panel="explorer" hidden>
+        <div class="section">
+          <div class="section-header">
+            <div>
+              <div class="eyebrow">EXPLORADOR 2026</div>
+              <h2 class="section-title">Métricas, Gráficas &amp; Hall of Shame</h2>
+              <p class="section-desc">
+                Filtra por proveedor, busca prompts específicos y descarga tu póster oficial en PNG.
+              </p>
+            </div>
+            <button type="button" id="btn-explorer-story" class="btn btn-primary">
+              ▶ Ver en Modo Story
+            </button>
+          </div>
+
+          <!-- Provider Filter Pills & Search -->
+          <div class="explorer-toolbar">
+            <div id="provider-filter-pills" class="filter-pills" role="group" aria-label="Filtrar por proveedor">
+              <button type="button" class="filter-pill is-active" data-provider-filter="all">Todos</button>
+              <button type="button" class="filter-pill" data-provider-filter="chatgpt">ChatGPT</button>
+              <button type="button" class="filter-pill" data-provider-filter="claude">Claude</button>
+              <button type="button" class="filter-pill" data-provider-filter="muse">Muse</button>
+              <button type="button" class="filter-pill" data-provider-filter="gemini">Gemini</button>
+              <button type="button" class="filter-pill" data-provider-filter="local">CLI Local</button>
+            </div>
+
+            <input
+              type="search"
+              id="explorer-search"
+              class="form-input search-input"
+              placeholder="Buscar conversaciones, modelos o prompts..."
+              aria-label="Buscar conversaciones"
+            />
+          </div>
+
+          <!-- KPI Grid -->
+          <div id="explorer-kpi-grid" class="kpi-grid"></div>
+
+          <!-- Charts Section -->
+          <div class="section" style="padding-top: 0;">
+            <div class="slide-grid-2">
+              <div class="card">
+                <div class="eyebrow" style="margin-bottom: 12px;">DISTRIBUCIÓN POR PROVEEDOR</div>
+                <div id="chart-provider-rings"></div>
+              </div>
+              <div class="card">
+                <div class="eyebrow" style="margin-bottom: 12px;">RELOJ DE ACTIVIDAD (24H)</div>
+                <div id="chart-hourly-clock"></div>
+              </div>
+              <div class="card">
+                <div class="eyebrow" style="margin-bottom: 12px;">EVOLUCIÓN MENSUAL 2026</div>
+                <div id="chart-monthly-area"></div>
+              </div>
+              <div class="card">
+                <div class="eyebrow" style="margin-bottom: 12px;">EDUCACIÓN VS CAOS</div>
+                <div id="chart-politeness-gauge"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Token Burners -->
+          <div class="section">
+            <div class="section-header">
+              <div>
+                <div class="eyebrow">🔥 HOGUERA DE CONTEXTO</div>
+                <h3 class="section-title" style="font-size: var(--text-h2);">Top Token Burners</h3>
+              </div>
+            </div>
+            <div id="burners-grid" class="burners-grid"></div>
+          </div>
+
+          <!-- Hall of Shame Burradas Gallery -->
+          <div class="section">
+            <div class="section-header">
+              <div>
+                <div class="eyebrow">🚨 HALL OF SHAME</div>
+                <h3 class="section-title" style="font-size: var(--text-h2);">Galería de Burradas</h3>
+              </div>
+              <div id="burrada-category-filters" class="filter-pills" role="group" aria-label="Filtrar burradas por categoría"></div>
+            </div>
+            <div id="burradas-grid" class="burradas-grid"></div>
+          </div>
+
+          <!-- Searchable Conversations Table -->
+          <div class="section">
+            <div class="section-header">
+              <div>
+                <div class="eyebrow">HISTORIAL INDEXADO</div>
+                <h3 class="section-title" style="font-size: var(--text-h2);">Conversaciones</h3>
+              </div>
+              <span id="conversations-count-label" class="chip">0 conversaciones</span>
+            </div>
+
+            <div class="conversations-table-wrap">
+              <table class="conversations-table">
+                <thead>
+                  <tr>
+                    <th>Proveedor</th>
+                    <th>Título</th>
+                    <th>Modelo</th>
+                    <th>Mensajes</th>
+                    <th>Fecha</th>
+                  </tr>
+                </thead>
+                <tbody id="conversations-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Quick PNG Poster Export -->
+          <div class="section">
+            <div class="card">
+              <div class="section-header" style="margin-bottom: var(--space-4);">
+                <div>
+                  <div class="eyebrow">📸 EXPORTAR PÓSTER PNG</div>
+                  <h3 class="section-title" style="font-size: var(--text-h2);">Comparte tu AI Wrapped 2026</h3>
+                  <p class="section-desc">Elige una paleta y descarga tu tarjeta lista para redes sociales.</p>
+                </div>
+                <div id="explorer-poster-themes" class="theme-pills" role="group" aria-label="Tema del póster">
+                  <button type="button" class="theme-pill is-active" data-explorer-theme="acid">Acid Lime</button>
+                  <button type="button" class="theme-pill" data-explorer-theme="magenta">Magenta</button>
+                  <button type="button" class="theme-pill" data-explorer-theme="obsidian">Obsidian</button>
+                  <button type="button" class="theme-pill" data-explorer-theme="cobalt">Cobalt</button>
+                </div>
+              </div>
+              <div class="poster-btn-row">
+                <button type="button" id="btn-export-story" class="btn btn-primary">
+                  ⬇ Descargar Story 9:16 (1080×1920)
+                </button>
+                <button type="button" id="btn-export-card" class="btn btn-magenta">
+                  ⬇ Descargar Post 16:9 (1200×630)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Connection Modal (3 Tabs) -->
+  <div id="connect-modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-provider-title">
+      <div class="modal-header">
+        <div>
+          <div id="modal-provider-eyebrow" class="eyebrow">CONECTAR PROVEEDOR</div>
+          <h2 id="modal-provider-title" class="modal-title">Conectar cuenta</h2>
+        </div>
+        <button type="button" id="modal-close-btn" class="modal-close" aria-label="Cerrar modal">✕</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="modal-tab is-active" role="tab" aria-selected="true" data-modal-tab="export">
+          Subir Export Oficial
+        </button>
+        <button type="button" class="modal-tab" role="tab" aria-selected="false" data-modal-tab="api">
+          Conectar API Key
+        </button>
+        <button type="button" class="modal-tab" role="tab" aria-selected="false" data-modal-tab="demo">
+          Cargar Demo
+        </button>
+      </div>
+
+      <!-- Tab 1: Official Export -->
+      <form id="modal-panel-export" data-modal-panel="export">
+        <ol id="modal-export-guide" class="guide-steps"></ol>
+
+        <div class="form-group">
+          <label for="modal-export-file" class="form-label">Archivo JSON o JSONL</label>
+          <input
+            type="file"
+            id="modal-export-file"
+            class="form-input"
+            accept=".json,.jsonl,application/json,text/plain"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="modal-export-sub" class="form-label">Suscripción mensual (USD, opcional)</label>
+          <input type="number" id="modal-export-sub" class="form-input" min="0" step="1" value="20" />
+        </div>
+
+        <button type="submit" id="btn-modal-export-submit" class="btn btn-primary" style="width: 100%;">
+          📂 Importar archivo y analizar
+        </button>
+      </form>
+
+      <!-- Tab 2: API Key -->
+      <form id="modal-panel-api" data-modal-panel="api" hidden>
+        <div class="roast-box" style="margin-bottom: var(--space-4); border-color: rgba(0, 240, 255, 0.35); background: rgba(0, 240, 255, 0.08); color: var(--text-secondary);">
+          <strong style="color: var(--color-cyan);">Aviso honesto:</strong>
+          Conectar una API Key vincula tu cuenta y valida el acceso a los modelos, pero las APIs no devuelven tu historial pasado de chats.
+          Para desbloquear todas tus conversaciones y burradas reales, sube tu <strong>Export Oficial JSON</strong>.
+        </div>
+
+        <div class="form-group">
+          <label for="modal-api-key" class="form-label">API Key</label>
+          <input
+            type="password"
+            id="modal-api-key"
+            class="form-input"
+            placeholder="sk-... / claude-... / AIza..."
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="modal-api-handle" class="form-label">Alias o usuario (opcional)</label>
+          <input type="text" id="modal-api-handle" class="form-input" placeholder="@tu-usuario" />
+        </div>
+
+        <div class="form-group">
+          <label for="modal-api-sub" class="form-label">Suscripción mensual (USD)</label>
+          <input type="number" id="modal-api-sub" class="form-input" min="0" step="1" value="20" />
+        </div>
+
+        <label style="display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-4); font-size: var(--text-sm); color: var(--text-secondary); cursor: pointer;">
+          <input type="checkbox" id="modal-api-sample" checked />
+          <span>Incluir datos demo de muestra para previsualizar el Wrapped</span>
+        </label>
+
+        <button type="submit" id="btn-modal-api-submit" class="btn btn-primary" style="width: 100%;">
+          🔑 Vincular cuenta API
+        </button>
+      </form>
+
+      <!-- Tab 3: Demo -->
+      <div id="modal-panel-demo" data-modal-panel="demo" hidden>
+        <p class="section-desc" style="margin-bottom: var(--space-5);">
+          Carga al instante un conjunto realista de conversaciones 2026 para <strong id="modal-demo-provider-name">este proveedor</strong>,
+          con picos de tokens, horarios nocturnos y burradas listas para el Story Deck.
+        </p>
+        <button type="button" id="btn-modal-demo-submit" class="btn btn-primary" style="width: 100%;">
+          ⚡ Cargar Demo de este proveedor
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-screen Story Deck Mount -->
+  <div id="story-mount" aria-live="polite"></div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

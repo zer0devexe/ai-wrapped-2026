@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Wrapped</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--foreground, #202124); font: 15px/1.45 var(--font-sans, system-ui, sans-serif); }
+  [hidden] { display: none !important; }
+  h2, h3, p, blockquote { margin: 0; }
+  h2 { font-size: 1.04rem; }
+  h3 { font-size: 1.25rem; overflow-wrap: anywhere; }
+  button, input { font: inherit; }
+  button {
+    cursor: pointer; border: 1px solid var(--border, #d6d8dd); border-radius: var(--radius, 10px);
+    padding: 7px 12px; color: inherit; background: var(--secondary, #ebedf1);
+  }
+  button[aria-selected="true"] { color: var(--primary-foreground, #fff); background: var(--primary, #343a50); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--primary, #343a50); outline-offset: 3px; }
+  .tabs, .row, .actions, .legend { display: flex; align-items: center; gap: 8px; }
+  .tabs, .actions, .legend { flex-wrap: wrap; }
+  .tabs { margin-bottom: 12px; }
+  .layout, .grid { display: grid; gap: 12px; }
+  .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); }
+  .card {
+    min-width: 0; display: grid; align-content: start; gap: 10px; padding: 16px;
+    background: var(--card, #f8f8fa); border: 1px solid var(--border, #d6d8dd);
+    border-radius: var(--radius, 12px);
+  }
+  .account { border-inline-start: 3px solid var(--brand); }
+  .kpi-value { font-size: clamp(1.05rem, 3.2vw, 1.65rem); line-height: 1.2; }
+  .muted, .legend { color: var(--muted-foreground, #606474); font-size: .85rem; }
+  .mono { font-family: var(--font-mono, ui-monospace, monospace); }
+  .spread { justify-content: space-between; }
+  .track { display: flex; overflow: hidden; height: 8px; background: var(--secondary, #ebedf1); border-radius: 999px; }
+  .track span { display: block; height: 100%; }
+  .provider { display: grid; gap: 4px; }
+  .score { color: var(--destructive, #a12342); white-space: nowrap; }
+  blockquote { border-inline-start: 2px solid var(--destructive, #a12342); padding-inline-start: 10px; overflow-wrap: anywhere; }
+  .equivalences { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+  .equivalent { background: var(--secondary, #ebedf1); border-radius: var(--radius, 10px); padding: 8px; }
+  .key-form { display: flex; flex-wrap: wrap; gap: 6px; }
+  input[type="password"] {
+    flex: 1 1 115px; min-width: 0; padding: 6px; color: inherit;
+    background: var(--secondary, #ebedf1); border: 1px solid var(--border, #d6d8dd);
+    border-radius: var(--radius, 10px);
+  }
+  input[type="file"] { width: 100%; }
+  #feedback { margin-bottom: 8px; overflow-wrap: anywhere; }
+  #feedback:empty { margin: 0; }
+  #feedback.error { color: var(--destructive, #a12342); }
+</style>
+</head>
+<body>
+<main id="wrapped">
+  <div class="tabs" role="tablist" aria-label="AI Wrapped">
+    <button id="tab-summary" role="tab" aria-selected="true" aria-controls="summary">Resumen Wrapped</button>
+    <button id="tab-accounts" role="tab" aria-selected="false" aria-controls="accounts" tabindex="-1">Conectar Cuentas</button>
+    <button id="tab-shame" role="tab" aria-selected="false" aria-controls="shame" tabindex="-1">Burradas &amp; Top</button>
+  </div>
+  <div id="feedback" role="status" aria-live="polite"></div>
+  <section class="layout" id="summary" role="tabpanel" aria-labelledby="tab-summary" tabindex="0"></section>
+  <section id="accounts" role="tabpanel" aria-labelledby="tab-accounts" tabindex="0" hidden>
+    <div class="grid" id="account-cards"></div>
+  </section>
+  <section class="layout" id="shame" role="tabpanel" aria-labelledby="tab-shame" tabindex="0" hidden></section>
+</main>
+<script>
+(() => {
+  let uid = 0;
+  const nid = prefix => `wrapped-${prefix}-${++uid}`;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  function appIcon(id, size = 26) {
+    const tiles = {
+      claude: ['#2C160E', '#D97757'],
+      chatgpt: ['#212121', '#8E8EA0'],
+      muse: ['#091945', '#2563EB'],
+      gemini: ['#0E1638', '#4992EA'],
+      local: ['#0F1A12', '#22C55E']
+    };
+    const [background, border] = tiles[id] || tiles.local;
+    let mark;
+    if (id === 'claude') {
+      mark = Array.from({ length: 12 }, (_, i) =>
+        `<rect x="14.9" y="${i % 3 === 1 ? 7 : 5.5}" width="2.2" height="11" rx="1.1" fill="${i % 2 ? '#F29979' : '#D97757'}" transform="rotate(${i * 30 + 7} 16 16)"/>`
+      ).join('');
+    } else if (id === 'chatgpt') {
+      mark = Array.from({ length: 6 }, (_, i) =>
+        `<path fill="#FFFFFF" transform="rotate(${i * 60} 16 16)" d="M12 16v-5.3a5.2 5.2 0 0 1 8.86-3.69l-1.08 1.24a3.55 3.55 0 0 0-6.13 2.45v4.36l4.18 2.42-.83 1.43Z"/>`
+      ).join('');
+    } else if (id === 'muse') {
+      mark = '<path fill="#60A5FA" d="M6.5 22V10l2.4-1.1L16 16l7.1-7.1 2.4 1.1v12h-3.3v-8l-5 5h-2.4l-5-5v8Z"/><path fill="#FFFFFF" d="m16 16 7.1-7.1 2.4 1.1-8.3 9h-2.4Z"/>';
+    } else if (id === 'gemini') {
+      const gradient = nid('gemini');
+      mark = `<defs><linearGradient id="${gradient}" gradientUnits="userSpaceOnUse" x1="7" y1="8" x2="24" y2="24"><stop stop-color="#4992EA"/><stop offset=".45" stop-color="#8E75FF"/><stop offset=".75" stop-color="#E8535D"/><stop offset="1" stop-color="#DBB82D"/></linearGradient></defs>
+        <path d="M14.5 6C15.4 11.6 18.9 15.1 24.5 16C18.9 16.9 15.4 20.4 14.5 26C13.6 20.4 10.1 16.9 4.5 16C10.1 15.1 13.6 11.6 14.5 6Z" fill="url(#${gradient})"/>
+        <path d="M24 5C24.3 7 25.5 8.2 27.5 8.5C25.5 8.8 24.3 10 24 12C23.7 10 22.5 8.8 20.5 8.5C22.5 8.2 23.7 7 24 5Z" fill="#8E75FF"/>`;
+    } else {
+      mark = '<path d="m8 10 7.3 6L8 22l-1.5-1.8 5-4.2-5-4.2Z" fill="#4ADE80"/><rect x="16" y="20" width="9" height="2.4" rx="1.2" fill="#4ADE80"/>';
+    }
+    return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" style="flex-shrink:0"><rect x="1" y="1" width="30" height="30" rx="8" fill="${background}" stroke="${border}" stroke-width="1.2"/>${mark}</svg>`;
+  }
+
+  const providerBars = {
+    chatgpt: '#8E8EA0',
+    muse: 'linear-gradient(90deg, #0040DC, #1E40AF)',
+    gemini: 'linear-gradient(90deg, #4992EA, #8E75FF)'
+  };
+
+  function emojiSvg(kind, size = 20) {
+    const g1 = nid('em');
+    const map = {
+      flame: `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" style="flex-shrink:0"><defs><linearGradient id="${g1}" gradientUnits="userSpaceOnUse" x1="0" y1="28" x2="0" y2="4"><stop offset="0%" stop-color="#ff2e93"/><stop offset="55%" stop-color="#ff6b1a"/><stop offset="100%" stop-color="#ffd166"/></linearGradient></defs><path d="M16.8 3.2C18 8 22.8 9.6 24.4 14.8C25.8 19.6 22.8 27 16 28.4C9.2 27 6.8 20.8 8 15.6C8.8 12.2 11 10.6 11.8 8.6C12.8 10.2 14.2 10.8 14.8 9.6C15.5 8 15.4 5.4 16.8 3.2Z" fill="url(#${g1})"/><path d="M16 14C18.5 16.5 20.2 19 19.4 22.6C18.8 25 17.2 26.2 16 26.4C14.2 26.2 12.4 24.4 12.6 21.4C12.8 18.6 14.8 16.6 16 14Z" fill="#c8ff00"/></svg>`,
+      rage: `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" style="flex-shrink:0"><circle cx="16" cy="17" r="11.5" fill="#ff2e93" stroke="#ff9ec9" stroke-width="1.2"/><path d="M10 13L14.5 15M22 13L17.5 15" stroke="#0a0a0f" stroke-width="2.1" stroke-linecap="round"/><circle cx="11.8" cy="16.2" r="1.4" fill="#fff"/><circle cx="20.2" cy="16.2" r="1.4" fill="#fff"/><rect x="9.5" y="19.5" width="13" height="4.8" rx="2.2" fill="#0a0a0f"/><path d="M12 21.9H14.5M16.5 21.9H18.5M19.8 20.8V23" stroke="#c8ff00" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+      chaos: `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" style="flex-shrink:0"><defs><linearGradient id="${g1}" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="28"><stop offset="0%" stop-color="#ffe066"/><stop offset="100%" stop-color="#ff6b1a"/></linearGradient></defs><path d="M5 15.5C5 9.2 9.9 4.5 16 4.5C22.1 4.5 27 9.2 27 15.5C27 19.8 25.1 22.8 22.8 24.4C21.5 25.3 21.2 28.4 19.2 28.4C17.6 28.4 17.5 25.8 15.6 25.8C13.8 25.8 13.5 27.9 11.8 27.8C10 27.7 10.2 25 8.5 24C6.2 22.4 5 19.4 5 15.5Z" fill="url(#${g1})"/><circle cx="11.5" cy="13.5" r="2.1" fill="#0a0a0f"/><circle cx="20.2" cy="14.6" r="1.6" fill="#0a0a0f"/><path d="M11 19.8C13.4 21.5 18 19.2 21 20.8" fill="none" stroke="#0a0a0f" stroke-width="2" stroke-linecap="round"/></svg>`,
+      skull: `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" style="flex-shrink:0"><path d="M16 4.5C9.8 4.5 6 8.8 6 14.5C6 18.2 7.8 20.8 10 22.2V26.2C10 27 10.7 27.5 11.5 27.5H20.5C21.3 27.5 22 27 22 26.2V22.2C24.2 20.8 26 18.2 26 14.5C26 8.8 22.2 4.5 16 4.5Z" fill="#e9e4ff" stroke="#ff2e93" stroke-width="1.3"/><circle cx="12" cy="15" r="2.4" fill="#0a0a0f"/><circle cx="20" cy="15" r="2.4" fill="#0a0a0f"/><circle cx="12" cy="15" r="1" fill="#00f0ff"/><circle cx="20" cy="15" r="1" fill="#00f0ff"/></svg>`,
+      siren: `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" style="flex-shrink:0"><path d="M16 4V7M7 8L9.2 10.2M25 8L22.8 10.2" stroke="#c8ff00" stroke-width="2" stroke-linecap="round"/><path d="M10 22V14.5C10 11.2 12.7 8.5 16 8.5C19.3 8.5 22 11.2 22 14.5V22H10Z" fill="#ff2e93" stroke="#ffb3d9" stroke-width="1.2"/><rect x="7.5" y="22" width="17" height="4.5" rx="2" fill="#1e2235" stroke="#00f0ff" stroke-width="1.2"/></svg>`,
+      googleable: `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" style="flex-shrink:0"><circle cx="14" cy="14" r="7.5" fill="rgba(0,240,255,0.16)" stroke="#00f0ff" stroke-width="2.2"/><path d="M19.5 19.5L26.5 26.5" stroke="#c8ff00" stroke-width="3" stroke-linecap="round"/></svg>`,
+      late_night_3am: `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" style="flex-shrink:0"><path d="M21.5 21.8C16.2 21.8 12 17.5 12 12.2C12 9.4 13.2 6.8 15.2 5.1C9.8 5.6 5.5 10.2 5.5 15.8C5.5 21.7 10.3 26.5 16.2 26.5C20.7 26.5 24.5 23.8 26.1 19.9C24.7 21.1 23.2 21.8 21.5 21.8Z" fill="#00f0ff"/><circle cx="22.5" cy="8.5" r="1.5" fill="#ffd166"/></svg>`,
+      quijote: `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" style="flex-shrink:0"><rect x="6" y="7" width="18" height="6" rx="2" fill="#3b5bff"/><rect x="8" y="13" width="18" height="6" rx="2" fill="#ff2e93"/><rect x="6" y="19" width="18" height="6" rx="2" fill="#10a37f"/><path d="M19 19V27L21 25.4L23 27V19Z" fill="#c8ff00"/></svg>`,
+      coffee: `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" style="flex-shrink:0"><path d="M11 6.5C11 8 12.5 8.5 12.5 10M16 5.5C16 7 17.5 7.5 17.5 9M21 6.5C21 8 22.5 8.5 22.5 10" fill="none" stroke="#c8ff00" stroke-width="1.6" stroke-linecap="round"/><path d="M7.5 12.5H22.5V19.5C22.5 23.4 19.3 26.5 15 26.5C10.7 26.5 7.5 23.4 7.5 19.5V12.5Z" fill="#2c1d14" stroke="#ff6b1a" stroke-width="1.5"/></svg>`,
+      harrypotter: `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" style="flex-shrink:0"><path d="M6.5 25.5L20.5 11.5" stroke="#ff6b1a" stroke-width="3" stroke-linecap="round"/><path d="M23.5 5L24.5 8.5L28 9.5L24.5 10.5L23.5 14L22.5 10.5L19 9.5L22.5 8.5Z" fill="#c8ff00"/></svg>`,
+      paper: `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" style="flex-shrink:0"><path fill="#A5B4FC" d="M7 4h12l6 6v18H7Z"/><path fill="#6366F1" d="M19 4v6h6ZM10 14h12v2H10Zm0 4h12v2H10Zm0 4h9v2h-9Z"/></svg>`,
+      trophy: `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" style="flex-shrink:0"><path d="M9 6H23V12.5C23 16.8 19.9 20 16 20C12.1 20 9 16.8 9 12.5V6Z" fill="#ffd166"/><path d="M16 20V25M11.5 25.5H20.5" stroke="#ffd166" stroke-width="2.4" stroke-linecap="round"/></svg>`
+    };
+    return map[kind] || `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" style="flex-shrink:0"><path d="M16 4L18.8 13.2L28 16L18.8 18.8L16 28L13.2 18.8L4 16L13.2 13.2Z" fill="#c8ff00"/></svg>`;
+  }
+
+  const providers = {
+    claude: { name: 'Claude / Anthropic', short: 'Claude', color: '#D97757', price: 75, sub: 225, prefix: 'sk-ant-', demo: [17422500, 924.57, 19, 74, 9] },
+    chatgpt: { name: 'ChatGPT / OpenAI', short: 'ChatGPT', color: '#9CA3AF', price: 14, sub: 225, prefix: 'sk-', demo: [16905000, 445.62, 19, 68, 7] },
+    gemini: { name: 'Gemini / Google AI', short: 'Gemini', color: '#4992EA', price: 10, sub: 225, prefix: 'AIza', demo: [11960000, 83.04, 16, 54, 6] },
+    muse: { name: 'Muse / Meta Muse Code', short: 'Muse', color: '#1E40AF', price: 16, sub: 225, demo: [11212500, 127.86, 15, 44, 5] },
+    local: { name: 'CLI Local', short: 'CLI Local', color: '#22C55E', price: 6, sub: 0, demo: [126000, 0.756, 2, 8, 2] }
+  };
+  const demoHighlight = { provider: 'claude', title: 'LA COMA QUE SOBRA', tokens: 3220000, api: 184.50, split: [950000, 420000, 1850000] };
+  const burradas = [
+    { provider: 'muse', kind: 'rage', category: 'Bucle de furia', title: 'CSS que no centra', score: 99, prompt: '«Sigue fallando el CSS» → «NO. Otra vez mal» → «ARREGLA ESTO YA»' },
+    { provider: 'claude', kind: 'flame', category: 'Cañonazo', title: 'LA COMA QUE SOBRA', score: 96, prompt: 'Encuentra la coma que sobra. El build peta y no sé por qué.' },
+    { provider: 'gemini', kind: 'chaos', category: 'Caos', title: 'Empanadillas vs. croquetas', score: 94, prompt: 'Haz un ranking de empanadillas vs. croquetas con matriz de decisión ponderada.' },
+    { provider: 'chatgpt', kind: 'siren', category: 'Incidente de producción', title: 'Excusa de producción del viernes', score: 92, prompt: 'Redacta una excusa para explicar por qué rompí producción un viernes a las 17:58.' }
+  ];
+  const entries = Object.entries(providers);
+  const accounts = Object.fromEntries(entries.map(([id]) => [id, { active: id !== 'local', imports: [], mask: '' }]));
+  const byId = id => document.getElementById(id);
+  const money = n => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
+  const compact = (n, precision = 1) => n >= 1e6 ? `${+(n / 1e6).toFixed(precision)}M` :
+    n >= 1e3 ? `${+(n / 1e3).toFixed(precision)}K` : String(n);
+  let burradaIndex = 0;
+
+  function report(message, error = false) {
+    byId('feedback').textContent = message;
+    byId('feedback').classList.toggle('error', error);
+  }
+
+  function longestStreak(days) {
+    let best = 0;
+    let run = 0;
+    let previous;
+    for (const day of [...new Set(days)].sort((a, b) => a - b)) {
+      run = day === previous + 1 ? run + 1 : 1;
+      best = Math.max(best, run);
+      previous = day;
+    }
+    return best;
+  }
+
+  function metrics() {
+    const rows = entries.filter(([id]) => accounts[id].active).map(([id, provider]) => {
+      const [tokens, api, chats, messages, streak] = provider.demo;
+      const imported = accounts[id].imports.flatMap(file => file.chats);
+      const stats = imported.reduce((sum, chat) => [
+        sum[0] + chat.tokens, sum[1] + chat.api, sum[2] + 1, sum[3] + chat.messages
+      ], [tokens, api, chats, messages]);
+      return { id, provider, stats, streak, imported };
+    });
+    const [tokens, api, chats, messages] = rows.reduce((totals, row) =>
+      totals.map((value, i) => value + row.stats[i]), [0, 0, 0, 0]);
+    const sub = rows.reduce((sum, row) => sum + row.provider.sub, 0);
+    const imported = rows.flatMap(row => row.imported);
+    const streak = Math.max(longestStreak(imported.flatMap(chat => chat.days)), ...rows.map(row => row.streak));
+    const highlights = accounts.claude.active ? [demoHighlight, ...imported] : imported;
+    const burner = highlights.reduce((top, item) => !top || item.tokens > top.tokens ? item : top, null);
+    return { rows, tokens, api, chats, messages, sub, streak, burner, burradas: burradas.filter(item => accounts[item.provider].active) };
+  }
+
+  function burnerCard(burner) {
+    const labels = ['Entrada', 'Salida', 'Razonamiento'];
+    const colors = ['#4992EA', '#D97757', '#8E75FF'];
+    const total = burner?.split.reduce((sum, value) => sum + value, 0);
+    return `<article class="card">
+      <h2 class="row">${emojiSvg('flame', 24)} #1 Token Burner</h2>
+      ${burner ? `<h3>${esc(burner.title)}</h3>
+        <div class="row muted">${appIcon(burner.provider, 28)} ${providers[burner.provider].short} · ${compact(burner.tokens, 2)} tok · ${money(burner.api)}</div>
+        <div class="track" aria-hidden="true">${burner.split.map((value, i) =>
+          `<span style="width:${total ? 100 * value / total : 0}%;background:${colors[i]}"></span>`).join('')}</div>
+        <div class="legend">${labels.map((label, i) => `<span>${label} ${compact(burner.split[i])}</span>`).join('')}</div>` :
+        '<p class="muted">Sin mensajes destacados.</p>'}
+    </article>`;
+  }
+
+  function burradaCard(item, featured = false, count = 0) {
+    return `<article class="card">
+      <h2 class="row spread"><span class="row">${emojiSvg(item?.kind || 'rage', 24)} ${featured ? '#1 Burrada' : item.category}</span>
+        ${item ? `<span class="score mono">${item.score}/100</span>` : ''}</h2>
+      ${item ? `<h3>${item.title}</h3>
+        <div class="row muted">${appIcon(item.provider, 28)} ${providers[item.provider].short}</div>
+        <blockquote>${item.prompt}</blockquote>` : '<p class="muted">Sin burradas de cuentas activas.</p>'}
+      ${featured && count > 1 ? `<div class="row spread"><span class="muted">${burradaIndex + 1} / ${count}</span><button type="button" id="next-burrada">Siguiente →</button></div>` : ''}
+    </article>`;
+  }
+
+  function renderSummary(m) {
+    const kpis = [
+      [compact(m.tokens), 'Tokens totales'],
+      [money(m.api), m.sub ? `API · ROI ${(m.api / m.sub).toFixed(2)}x vs ${money(m.sub).replace(/\.00$/, '')} sub` : 'Valor API'],
+      [`${m.chats} chats`, `${m.messages} mensajes`],
+      [`${m.streak} días`, 'Racha máxima']
+    ];
+    const equivalents = [
+      ['quijote', 113, 'Quijotes'], ['coffee', 988, 'cafés'],
+      ['paper', 86300, 'A4'], ['harrypotter', 40, 'sagas HP']
+    ];
+    const rows = [...m.rows].sort((a, b) => b.stats[0] - a.stats[0]);
+    burradaIndex %= m.burradas.length || 1;
+    byId('summary').innerHTML = `
+      <div class="grid kpis">${kpis.map(([value, label]) => `<article class="card"><strong class="kpi-value mono">${value}</strong><span class="muted">${label}</span></article>`).join('')}</div>
+      <article class="card">
+        <h2>Distribución por Proveedor</h2>
+        ${rows.length ? rows.map(({ id, provider, stats }) => {
+          const pct = m.tokens ? 100 * stats[0] / m.tokens : 0;
+          return `<div class="provider"><div class="row spread">
+            <span class="row">${appIcon(id, 28)} ${provider.short}</span><span class="mono">${pct.toFixed(1)}%</span>
+          </div><div class="track" aria-hidden="true"><span style="width:${pct}%;background:${providerBars[id] || provider.color}"></span></div></div>`;
+        }).join('') : '<p class="muted">Activa una cuenta para ver el reparto.</p>'}
+      </article>
+      <div class="grid">${burnerCard(m.burner)}<div id="featured-burrada" class="layout" aria-live="polite">${burradaCard(m.burradas[burradaIndex], true, m.burradas.length)}</div></div>
+      <div class="grid">
+        <article class="card"><h2 class="row">${emojiSvg('chaos', 24)} Arquetipo</h2><h3>${m.chats ? 'El Agente del Caos' : 'Por descubrir'}</h3></article>
+        <article class="card"><h2>Equivalencias</h2><div class="equivalences">${equivalents.map(([icon, amount, label]) =>
+          `<div class="row equivalent">${emojiSvg(icon, 22)}<span><strong>${compact(Math.round(amount * m.tokens / 57500000))}</strong> ${label}</span></div>`).join('')}</div></article>
+      </div>`;
+    byId('shame').innerHTML = `<h2>Hall of Shame</h2><div class="grid">${m.burradas.map(item => burradaCard(item)).join('') || '<p class="muted">Sin burradas de cuentas activas.</p>'}</div>${burnerCard(m.burner)}`;
+  }
+
+  function renderAccounts() {
+    byId('account-cards').innerHTML = entries.map(([id, provider]) => {
+      const { active, imports, mask } = accounts[id];
+      const importedChats = imports.reduce((sum, file) => sum + file.chats.length, 0);
+      return `<article class="card account" style="--brand:${provider.color}">
+        <h2 class="row">${appIcon(id, 28)} ${provider.name}</h2>
+        <div class="row spread">
+          <span class="muted">${active ? 'Activa · Demo' : 'Desconectada'}${importedChats ? ` · ${importedChats} chats importados` : ''}</span>
+          <button type="button" data-toggle="${id}" aria-label="${active ? 'Desconectar' : 'Conectar'} ${provider.short}">${active ? 'Desconectar' : 'Conectar'}</button>
+        </div>
+        <label class="muted">Importar JSON o JSONL <input type="file" accept=".json,.jsonl" data-upload="${id}"></label>
+        ${provider.prefix ? `<form class="key-form" data-key="${id}">
+          <input required type="password" aria-label="API key de ${provider.short}" placeholder="${provider.prefix}..." autocomplete="off">
+          <button>Vincular localmente</button>
+        </form>` : ''}
+        ${mask ? `<p class="muted mono">Clave enmascarada · ${esc(mask)}</p>` : ''}
+      </article>`;
+    }).join('');
+  }
+
+  function refresh() {
+    renderSummary(metrics());
+    renderAccounts();
+  }
+
+  function contentText(value) {
+    if (typeof value === 'string') return value;
+    if (Array.isArray(value)) return value.map(contentText).join(' ');
+    return value && typeof value === 'object' ? contentText(value.parts ?? value.text ?? value.content) : '';
+  }
+
+  function nonnegative(value) {
+    const number = Number(value);
+    return Number.isFinite(number) && number >= 0 ? number : 0;
+  }
+
+  function tokenUsage(record) {
+    const usage = record.usage ?? record.message?.usage ?? record.usageMetadata ?? record;
+    const input = nonnegative(usage.input_tokens ?? usage.prompt_tokens ?? usage.promptTokenCount);
+    const output = nonnegative(usage.output_tokens ?? usage.completion_tokens ?? usage.candidatesTokenCount);
+    const reasoning = nonnegative(usage.reasoning_tokens ?? usage.thoughtsTokenCount);
+    const total = nonnegative(usage.total_tokens ?? usage.totalTokenCount ?? record.tokens);
+    if (input + output + reasoning || total) return [input, output || Math.max(0, total - input - reasoning), reasoning];
+    const estimated = Math.ceil(contentText(record.content ?? record.text ?? record.prompt ?? record.message?.content).length / 4);
+    return (record.role ?? record.author?.role ?? record.message?.role ?? record.sender) === 'assistant'
+      ? [0, estimated, 0] : [estimated, 0, 0];
+  }
+
+  function activityDay(record) {
+    const value = record.timestamp ?? record.create_time ?? record.created_at ?? record.createdAt;
+    const ms = typeof value === 'number' ? (value < 1e12 ? value * 1000 : value) : Date.parse(value);
+    return Number.isFinite(ms) ? [Math.floor(ms / 86400000)] : [];
+  }
+
+  function parseFile(source, filename, provider) {
+    const text = source.replace(/^\uFEFF/, '');
+    let records;
+    if (/\.jsonl$/i.test(filename)) {
+      const bySession = new Map();
+      text.split(/\r?\n/).forEach((line, index) => {
+        if (!line.trim()) return;
+        let record;
+        try { record = JSON.parse(line); }
+        catch { throw new Error(`JSONL inválido en la línea ${index + 1}.`); }
+        if (!record || typeof record !== 'object' || Array.isArray(record)) return;
+        const id = record.sessionId ?? record.session_id ?? record.conversation_id ?? filename;
+        if (!bySession.has(id)) bySession.set(id, { title: record.title ?? filename, messages: [] });
+        bySession.get(id).messages.push(record);
+      });
+      records = [...bySession.values()];
+    } else {
+      const data = JSON.parse(text);
+      records = Array.isArray(data) ? data : data?.conversations ?? data?.sessions ?? [data];
+    }
+    if (!Array.isArray(records)) throw new Error('El archivo no contiene una lista de conversaciones.');
+    const chats = records.flatMap((record, index) => {
+      if (!record || typeof record !== 'object') return [];
+      const messages = record.mapping ? Object.values(record.mapping).map(node => node?.message).filter(Boolean) :
+        record.messages ?? record.chat_messages ?? record.chunkedPrompt?.chunks;
+      const lines = Array.isArray(messages) ? messages.filter(line => line && typeof line === 'object') : [record];
+      const totals = lines.reduce((sum, line) => tokenUsage(line).map((value, i) => value + sum[i]), [0, 0, 0]);
+      const recorded = Array.isArray(messages) ? tokenUsage({ usage: record.usage ?? record.usageMetadata ?? record }) : totals;
+      const split = recorded.some(Boolean) ? recorded : totals;
+      const tokens = split.reduce((sum, value) => sum + value, 0);
+      if (!tokens) return [];
+      return [{
+        provider, title: record.title ?? record.name ?? `Chat ${index + 1}`,
+        tokens, split, api: nonnegative(record.apiUsd) || tokens / 1e6 * providers[provider].price,
+        messages: lines.length, days: [...activityDay(record), ...lines.flatMap(activityDay)]
+      }];
+    });
+    if (!chats.length) throw new Error('No se encontraron conversaciones con texto o datos de tokens.');
+    return chats;
+  }
+
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(selected) {
+    for (const tab of tabs) {
+      const active = tab === selected;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      byId(tab.getAttribute('aria-controls')).hidden = !active;
+    }
+  }
+
+  for (const [index, tab] of tabs.entries()) {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', event => {
+      const target = { ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        Home: 0, End: tabs.length - 1 }[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      selectTab(tabs[target]);
+      tabs[target].focus();
+    });
+  }
+
+  byId('summary').addEventListener('click', event => {
+    if (!event.target.closest('#next-burrada')) return;
+    const items = metrics().burradas;
+    burradaIndex = (burradaIndex + 1) % items.length;
+    byId('featured-burrada').innerHTML = burradaCard(items[burradaIndex], true, items.length);
+    byId('next-burrada').focus();
+  });
+
+  byId('accounts').addEventListener('click', event => {
+    const id = event.target.closest('[data-toggle]')?.dataset.toggle;
+    if (!id) return;
+    accounts[id].active = !accounts[id].active;
+    burradaIndex = 0;
+    refresh();
+    byId('accounts').querySelector(`[data-toggle="${id}"]`).focus();
+    report(`${providers[id].short} · ${accounts[id].active ? 'Cuenta activa' : 'Cuenta desconectada'}`);
+  });
+
+  byId('accounts').addEventListener('change', async event => {
+    const input = event.target;
+    const id = input.dataset.upload;
+    const file = input.files?.[0];
+    if (!id || !file) return;
+    input.value = '';
+    try {
+      if (!/\.(json|jsonl)$/i.test(file.name)) throw new Error('Selecciona un archivo JSON o JSONL.');
+      const chats = parseFile(await file.text(), file.name, id);
+      accounts[id].imports.push({ chats });
+      accounts[id].active = true;
+      refresh();
+      report(`${file.name} · ${chats.length} chats importados en ${providers[id].short}.`);
+    } catch (error) {
+      report(error.message, true);
+    }
+  });
+
+  byId('accounts').addEventListener('submit', event => {
+    event.preventDefault();
+    const id = event.target.dataset.key;
+    if (!id) return;
+    const input = event.target.querySelector('input');
+    const key = input.value.trim();
+    const prefix = providers[id].prefix;
+    if (!key.startsWith(prefix) || key.length < prefix.length + 5 || /\s/.test(key) ||
+        (id === 'chatgpt' && key.startsWith('sk-ant-'))) {
+      report(`Introduce una clave de ${providers[id].short} con el prefijo ${prefix}.`, true);
+      input.focus();
+      return;
+    }
+    accounts[id].mask = `${prefix}••••${key.slice(-4)}`;
+    input.value = '';
+    accounts[id].active = true;
+    refresh();
+    byId('accounts').querySelector(`[data-key="${id}"] input`).focus();
+    report(`Clave enmascarada en esta sesión · ${providers[id].short}.`);
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
